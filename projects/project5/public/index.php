@@ -36,7 +36,7 @@ if (!$result) die('Ошибка запроса: ' . mysqli_error($mysql));
                     <?php while ($row = mysqli_fetch_assoc($result)): ?>
                         <div class="term-card">
                             <img class="term-card__img"
-                                src="5/images/terms/<?php echo htmlspecialchars($row['img']); ?>"
+                                src="images/terms/<?php echo htmlspecialchars($row['img']); ?>"
                                 alt="<?php echo htmlspecialchars($row['name']); ?>"
                                 title="<?php echo htmlspecialchars($row['name']); ?>">
                             <p class="term-card__name"><?php echo htmlspecialchars($row['name']); ?></p>
