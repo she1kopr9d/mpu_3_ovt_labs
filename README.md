@@ -16,7 +16,7 @@ python3 labs.py down 1
 
 ## Настройки
 
-Для ЛР5 после `python3 labs.py new 5 php-mysql` скопируй projects/project5/.env.example в соседний .env и заполни два разных пароля. Для буквальных значений с символом $ используй одинарные кавычки. База и пользователь называются lab5. PHP получает DB_HOST, DB_NAME, DB_USER и DB_PASSWORD. SQL из database применяется при создании базы. При переносе сверь имя базы в SQL, права на images/terms и параметры загрузки PHP.
+Для ЛР5 после `python3 labs.py new 5 php-mysql` скопируй projects/project5/.env.example в соседний `.env` и заполни `LAB_5_DB_PASSWORD` и `LAB_5_ROOT_PASSWORD` разными паролями. Для буквальных значений с символом `$` используй одинарные кавычки. База и пользователь называются lab5. PHP получает DB_HOST, DB_NAME, DB_USER и DB_PASSWORD. SQL из database применяется при создании базы. При переносе сверь имя базы в SQL, права на images/terms и параметры загрузки PHP.
 
 ## GitHub Actions
 
