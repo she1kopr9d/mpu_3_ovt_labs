@@ -135,7 +135,13 @@ if compose_engine == "podman" or (compose_engine is None and not shutil.which("d
     actions["config"] = ["config"]
 compose_file.write_text(json.dumps(model, indent=2))
 compose_file.chmod(0o600)
-subprocess.run(command + actions[args.action], text=True, check=True)
+if args.action == "up":
+    result = subprocess.run(command + actions[args.action], text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, check=False)
+    if result.returncode:
+        raise SystemExit("Compose up failed; output suppressed to protect environment secrets")
+else:
+    subprocess.run(command + actions[args.action], text=True, check=True)
 if args.action == "up":
     paths = [f"/{number}/"] if number else [f"/{n}/" for n in numbers]
     deadline = time.monotonic() + 30

@@ -60,6 +60,16 @@ jobs:
              cd \"\$release\"
              tar -xf -
              export LABS_ENV_DIR=\$HOME/ovt/env
-             python3 infrastructure/init-env.py
+             rotate_lab5=0
+             if [ ! -f \"\$LABS_ENV_DIR/.lab5-credentials-rotated\" ]; then
+               python3 infrastructure/init-env.py --rotate-db-secrets
+               rotate_lab5=1
+             else
+               python3 infrastructure/init-env.py
+             fi
              python3 labs.py config
-             python3 labs.py up"
+             python3 labs.py up
+             if [ \"\$rotate_lab5\" -eq 1 ]; then
+               : > \"\$LABS_ENV_DIR/.lab5-credentials-rotated\"
+               chmod 600 \"\$LABS_ENV_DIR/.lab5-credentials-rotated\"
+             fi"
