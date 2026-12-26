@@ -44,13 +44,24 @@ numbers = [number] if number else sorted(
 name = f"ovt-lab{number}" if number else "ovt-labs"
 runtime = Path(".runtime") / name
 runtime.mkdir(parents=True, exist_ok=True)
+compose_file = Path(".runtime") / f"{name}.compose.json"
 port = int(os.getenv("LABS_PORT", 8000 + number if number else 8080))
 services = {"gateway": {"image": "nginx:1.28-alpine", "networks": ["edge"],
             "ports": [f"127.0.0.1:{port}:80"],
             "volumes": [f"./{runtime}:/etc/nginx/conf.d:ro"]}}
 model = {"services": services, "networks": {"edge": {}}, "volumes": {}}
 links, routes = [], []
-command = ["docker", "compose", "-p", name, "-f", "-"]
+compose_engine = os.getenv("LABS_COMPOSE_ENGINE")
+if compose_engine == "podman":
+    command = ["podman-compose", "-p", name, "-f", str(compose_file)]
+elif compose_engine == "docker":
+    command = ["docker", "compose", "-p", name, "-f", str(compose_file)]
+elif shutil.which("docker"):
+    command = ["docker", "compose", "-p", name, "-f", str(compose_file)]
+elif shutil.which("podman-compose"):
+    command = ["podman-compose", "-p", name, "-f", str(compose_file)]
+else:
+    parser.error("Нужен Docker Compose или podman-compose")
 env_dir = Path(os.getenv("LABS_ENV_DIR", "projects"))
 for n in numbers:
     project = Path(f"projects/project{n}")
@@ -112,6 +123,10 @@ if args.action == "up":
     (runtime / "default.conf").write_text(gateway.replace("LINKS", "".join(links)).replace("# ROUTES", "".join(routes)))
 actions = {"config": ["config", "--quiet"], "up": ["up", "-d", "--build", "--force-recreate", "--remove-orphans"],
            "down": ["down", "--remove-orphans"]}
-subprocess.run(command + actions[args.action], input=json.dumps(model), text=True, check=True)
+if compose_engine == "podman" or (compose_engine is None and not shutil.which("docker")):
+    actions["config"] = ["config"]
+compose_file.write_text(json.dumps(model, indent=2))
+compose_file.chmod(0o600)
+subprocess.run(command + actions[args.action], text=True, check=True)
 if args.action == "up":
     print(f"http://localhost:{port}/" + (f"{number}/" if number else ""))
