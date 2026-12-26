@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Аромат — кофе по подписке</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-coffee">
+        <div class="container"><a class="navbar-brand fw-bold" href="#top">АРОМАТ</a><button class="navbar-toggler"
+                type="button" data-bs-toggle="collapse" data-bs-target="#nav"><span
+                    class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="nav">
+                <div class="navbar-nav ms-auto"><a class="nav-link" href="#benefits">Преимущества</a><a class="nav-link"
+                        href="#contact">Контакты</a></div>
+            </div>
+        </div>
+    </nav>
+    <header id="top" class="hero py-5">
+        <div class="container py-lg-5">
+            <div class="row align-items-center g-4">
+                <div class="col-12 col-lg-7">
+                    <p class="eyebrow">Свежеобжаренный кофе — в удобном ритме</p>
+                    <h1 class="display-3 fw-bold">Ваше утро начинается с «Аромата»</h1>
+                    <p class="lead">Подберём зерно под ваш вкус и привезём домой или в офис. Подписку можно менять
+                        каждый месяц.</p><a class="btn btn-light btn-lg" href="#contact">Узнать о подписке</a>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <div class="coffee-card"><span aria-hidden="true">☕</span><strong>Свежая
+                            обжарка</strong><small>Небольшие партии · честное происхождение</small></div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main>
+        <section id="benefits" class="container py-5">
+            <h2 class="text-center mb-4">Кофе, который подходит вам</h2>
+            <div class="row g-3">
+                <article class="col-12 col-md-4">
+                    <div class="benefit h-100">
+                        <h3>Выбор вкуса</h3>
+                        <p>Эспрессо, фильтр или мягкая чашка без лишней горечи — поможем определиться.</p>
+                    </div>
+                </article>
+                <article class="col-12 col-md-4">
+                    <div class="benefit h-100">
+                        <h3>Гибкая подписка</h3>
+                        <p>Выберите объём и периодичность, а затем приостановите или измените заказ.</p>
+                    </div>
+                </article>
+                <article class="col-12 col-md-4">
+                    <div class="benefit h-100">
+                        <h3>Понятное происхождение</h3>
+                        <p>Рассказываем о регионе, обработке и профиле обжарки каждого зерна.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+        <section id="contact" class="contact py-5">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-12 col-lg-5">
+                        <h2>Связаться с нами</h2>
+                        <p>Расскажите, какой кофе вы любите, и мы предложим подходящий вариант.</p>
+                        <p><strong>Телефон:</strong> +7 (495) 000-00-00<br><strong>Email:</strong> hello@aromat.example
+                        </p>
+                    </div>
+                    <div class="col-12 col-lg-7">
+                        <form class="needs-validation" action="mailto:hello@aromat.example" method="post"
+                            enctype="text/plain">
+                            <div class="mb-3"><label class="form-label" for="name">Ваше имя</label><input
+                                    class="form-control" id="name" name="name" required maxlength="80">
+                                <div class="invalid-feedback">Введите имя.</div>
+                            </div>
+                            <div class="mb-3"><label class="form-label" for="email">Электронная почта</label><input
+                                    class="form-control" id="email" name="email" type="email" required>
+                                <div class="invalid-feedback">Введите корректный адрес.</div>
+                            </div>
+                            <div class="mb-3"><label class="form-label" for="message">Сообщение</label><textarea
+                                    class="form-control" id="message" name="message" rows="4" required
+                                    maxlength="1000"></textarea>
+                                <div class="invalid-feedback">Добавьте сообщение.</div>
+                            </div><button class="btn btn-coffee" type="submit">Открыть письмо</button>
+                            <p class="small mt-2">Форма открывает почтовое приложение и не подтверждает отправку.</p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="bg-coffee text-white text-center py-3">© 2026 Аромат · Подписка на кофе</footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>document.querySelectorAll('.needs-validation').forEach(f => f.addEventListener('submit', e => { if (!f.checkValidity()) { e.preventDefault(); e.stopPropagation(); } f.classList.add('was-validated'); }));</script>
+</body>
+
+</html>
