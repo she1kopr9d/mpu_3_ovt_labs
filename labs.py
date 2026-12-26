@@ -42,13 +42,13 @@ numbers = [number] if number else sorted(
     int(p.parent.name[7:]) for p in Path("projects").glob("project[0-9]*/type")
 )
 name = f"ovt-lab{number}" if number else "ovt-labs"
-runtime = Path(".runtime") / name
+runtime = (ROOT / ".runtime" / name).resolve()
 runtime.mkdir(parents=True, exist_ok=True)
-compose_file = Path(".runtime") / f"{name}.compose.json"
+compose_file = (ROOT / ".runtime" / f"{name}.compose.json").resolve()
 port = int(os.getenv("LABS_PORT", 8000 + number if number else 8080))
 services = {"gateway": {"image": "nginx:1.28-alpine", "networks": ["edge"],
             "ports": [f"127.0.0.1:{port}:80"],
-            "volumes": [f"./{runtime}:/etc/nginx/conf.d:ro"]}}
+            "volumes": [f"{runtime}:/etc/nginx/conf.d:ro"]}}
 model = {"services": services, "networks": {"edge": {}}, "volumes": {}}
 links, routes = [], []
 compose_engine = os.getenv("LABS_COMPOSE_ENGINE")
@@ -82,9 +82,9 @@ for n in numbers:
         proxy_pass http://$backend;
     }}""")
     config = "static" if kind == "static" else "php"
-    files = f"./{project}/public:/srv/public:ro"
+    files = f"{(ROOT / project / 'public').resolve()}:/srv/public:ro"
     web = services[lab] = {"image": "nginx:1.28-alpine", "networks": ["edge"],
-        "volumes": [files, f"./infrastructure/{config}.conf:/etc/nginx/conf.d/default.conf:ro"]}
+        "volumes": [files, f"{(ROOT / 'infrastructure' / (config + '.conf')).resolve()}:/etc/nginx/conf.d/default.conf:ro"]}
     if kind == "static":
         continue
     model["networks"][lab] = {}
@@ -112,7 +112,7 @@ for n in numbers:
     services[lab + "-db"] = {"image": "mysql:8.0", "networks": [lab],
         "environment": dict(MYSQL_DATABASE=lab, MYSQL_USER=lab, MYSQL_PASSWORD=password,
                             MYSQL_ROOT_PASSWORD=secret("ROOT_PASSWORD")),
-        "volumes": [f"{lab}-data:/var/lib/mysql", f"./{project}/database:/docker-entrypoint-initdb.d:ro"],
+        "volumes": [f"{lab}-data:/var/lib/mysql", f"{(ROOT / project / 'database').resolve()}:/docker-entrypoint-initdb.d:ro"],
         "healthcheck": {"test": ["CMD-SHELL", 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -u"$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1"'],
                         "interval": "5s", "timeout": "4s", "retries": 30}}
 

@@ -20,7 +20,7 @@ python3 labs.py down 1
 
 ## GitHub Actions
 
-Push в main и pull request запускают CI. Деплой автоматом стартует после успешного CI только когда в GitHub задана repository variable `DEPLOY_ENABLED=true`. До готовности сервера переменная не задана, поэтому пуши не запускают SSH-деплой. Workflow_dispatch повторяет CI и при включённом флаге деплоит main.
+Pull request запускает CI. Push в main запускает CI, а после успешной проверки автоматически деплоит этот commit на malykha под пользователем arseniy. Workflow_dispatch позволяет повторить CI и деплой main.
 
 В GitHub Environment `production` добавь секреты `ARSENIY_DEPLOY_KEY` и `MALYKHA_KNOWN_HOSTS`. В первый скопируй содержимое приватного файла `хосты/keys/malykha_Arseniy`. Не добавляй этот файл в репозиторий и не вставляй его в issue или лог. Второй секрет должен содержать проверенную строку хоста SSH для порта 30580. На этой машине такую строку можно получить командой `ssh-keygen -F '[a.2na.am]:30580'`. Перед копированием проверь отпечаток с владельцем сервера.
 
