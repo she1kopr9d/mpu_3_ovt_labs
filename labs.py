@@ -5,6 +5,9 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import time
+from urllib.error import URLError
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
@@ -46,7 +49,7 @@ runtime = (ROOT / ".runtime" / name).resolve()
 runtime.mkdir(parents=True, exist_ok=True)
 compose_file = (ROOT / ".runtime" / f"{name}.compose.json").resolve()
 port = int(os.getenv("LABS_PORT", 8000 + number if number else 8080))
-services = {"gateway": {"image": "nginx:1.28-alpine", "networks": ["edge"],
+services = {"gateway": {"image": "docker.io/library/nginx:1.28-alpine", "networks": ["edge"],
             "ports": [f"127.0.0.1:{port}:80"],
             "volumes": [f"{runtime}:/etc/nginx/conf.d:ro"]}}
 model = {"services": services, "networks": {"edge": {}}, "volumes": {}}
@@ -83,7 +86,7 @@ for n in numbers:
     }}""")
     config = "static" if kind == "static" else "php"
     files = f"{(ROOT / project / 'public').resolve()}:/srv/public:ro"
-    web = services[lab] = {"image": "nginx:1.28-alpine", "networks": ["edge"],
+    web = services[lab] = {"image": "docker.io/library/nginx:1.28-alpine", "networks": ["edge"],
         "volumes": [files, f"{(ROOT / 'infrastructure' / (config + '.conf')).resolve()}:/etc/nginx/conf.d/default.conf:ro"]}
     if kind == "static":
         continue
@@ -109,7 +112,7 @@ for n in numbers:
     web["volumes"].append(images + ":ro")
     php["volumes"].append(images)
     php["command"] = ["sh", "-ec", "chown www-data:www-data /srv/public/images/terms && exec php-fpm"]
-    services[lab + "-db"] = {"image": "mysql:8.0", "networks": [lab],
+    services[lab + "-db"] = {"image": "docker.io/library/mysql:8.0", "networks": [lab],
         "environment": dict(MYSQL_DATABASE=lab, MYSQL_USER=lab, MYSQL_PASSWORD=password,
                             MYSQL_ROOT_PASSWORD=secret("ROOT_PASSWORD")),
         "volumes": [f"{lab}-data:/var/lib/mysql", f"{(ROOT / project / 'database').resolve()}:/docker-entrypoint-initdb.d:ro"],
@@ -120,7 +123,12 @@ for service in services.values():
     service["restart"] = "unless-stopped"
 gateway = Path("infrastructure/gateway.conf").read_text()
 if args.action == "up":
-    (runtime / "default.conf").write_text(gateway.replace("LINKS", "".join(links)).replace("# ROUTES", "".join(routes)))
+    resolver_address = "10.89.0.1" if (compose_engine == "podman" or (compose_engine is None and not shutil.which("docker"))) else "127.0.0.11"
+    (runtime / "default.conf").write_text(
+        gateway.replace("RESOLVER_ADDRESS", resolver_address)
+        .replace("LINKS", "".join(links))
+        .replace("# ROUTES", "".join(routes))
+    )
 actions = {"config": ["config", "--quiet"], "up": ["up", "-d", "--build", "--force-recreate", "--remove-orphans"],
            "down": ["down", "--remove-orphans"]}
 if compose_engine == "podman" or (compose_engine is None and not shutil.which("docker")):
@@ -129,4 +137,19 @@ compose_file.write_text(json.dumps(model, indent=2))
 compose_file.chmod(0o600)
 subprocess.run(command + actions[args.action], text=True, check=True)
 if args.action == "up":
+    paths = [f"/{number}/"] if number else [f"/{n}/" for n in numbers]
+    deadline = time.monotonic() + 30
+    last_error = "no response"
+    while time.monotonic() < deadline:
+        try:
+            for path in paths or ["/"]:
+                with urlopen(f"http://127.0.0.1:{port}{path}", timeout=3) as response:
+                    if response.status != 200:
+                        raise RuntimeError(f"{path}: HTTP {response.status}")
+            break
+        except (URLError, RuntimeError) as error:
+            last_error = str(error)
+            time.sleep(1)
+    else:
+        raise SystemExit(f"HTTP smoke check failed: {last_error}")
     print(f"http://localhost:{port}/" + (f"{number}/" if number else ""))

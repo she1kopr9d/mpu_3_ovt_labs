@@ -24,7 +24,7 @@ Pull request запускает CI. Push в main запускает CI, а по�
 
 В GitHub Environment `production` добавь секреты `ARSENIY_DEPLOY_KEY` и `MALYKHA_KNOWN_HOSTS`. В первый скопируй содержимое приватного файла `хосты/keys/malykha_Arseniy`. Не добавляй этот файл в репозиторий и не вставляй его в issue или лог. Второй секрет должен содержать проверенную строку хоста SSH для порта 30580. На этой машине такую строку можно получить командой `ssh-keygen -F '[a.2na.am]:30580'`. Перед копированием проверь отпечаток с владельцем сервера.
 
-Workflow подключается как `arseniy@a.2na.am:30580`. На сервере пользователю arseniy нужны Python 3, tar, Docker Compose и право запускать Docker. Сейчас SSH-вход работает, но Docker у пользователя не установлен, поэтому деплой пока не готов. Сначала установи и настрой Docker для arseniy. Потом создай `~/ovt/env/projectN/.env` с правами 600 для работ с MySQL. GitHub secrets на сервер не копируются.
+Workflow подключается как `arseniy@a.2na.am:30580`. На сервере пользователю arseniy нужны Python 3, tar и rootless Podman с podman-compose. Локально генератор также поддерживает Docker Compose. Создай `~/ovt/env/projectN/.env` с правами 600 для работ с MySQL. GitHub secrets на сервер не копируются.
 
 Tuna направь на локальный порт 8080. Для проверки в переднем плане:
 
