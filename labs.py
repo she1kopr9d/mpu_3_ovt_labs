@@ -93,7 +93,7 @@ for n in numbers:
     model["networks"][lab] = {}
     web["networks"].append(lab)
     web["depends_on"] = [lab + "-php"]
-    php = services[lab + "-php"] = {"build": "./infrastructure/php",
+    php = services[lab + "-php"] = {"build": str((ROOT / "infrastructure/php").resolve()),
         "volumes": [files], "networks": {lab: {"aliases": ["php"]}}}
     if kind == "php":
         continue
