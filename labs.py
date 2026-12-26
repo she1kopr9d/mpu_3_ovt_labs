@@ -111,7 +111,20 @@ for n in numbers:
     images = f"{lab}-images:/srv/public/images/terms"
     web["volumes"].append(images + ":ro")
     php["volumes"].append(images)
-    php["command"] = ["sh", "-ec", "chown www-data:www-data /srv/public/images/terms && exec php-fpm"]
+    seed_images = ROOT / project / "public/images/terms"
+    if seed_images.is_dir():
+        php["volumes"].append(f"{seed_images.resolve()}:/seed/terms:ro")
+    php["command"] = [
+        "sh", "-ec",
+        "mkdir -p /srv/public/images/terms; "
+        "if [ -d /seed/terms ]; then "
+        "for seed in /seed/terms/*; do "
+        "[ -f \"$$seed\" ] || continue; "
+        "target=\"/srv/public/images/terms/$${seed##*/}\"; "
+        "[ -e \"$$target\" ] || cp \"$$seed\" \"$$target\"; "
+        "done; fi; "
+        "chown www-data:www-data /srv/public/images/terms && exec php-fpm",
+    ]
     services[lab + "-db"] = {"image": "docker.io/library/mysql:8.0", "networks": [lab],
         "environment": dict(MYSQL_DATABASE=lab, MYSQL_USER=lab, MYSQL_PASSWORD=password,
                             MYSQL_ROOT_PASSWORD=secret("ROOT_PASSWORD")),
