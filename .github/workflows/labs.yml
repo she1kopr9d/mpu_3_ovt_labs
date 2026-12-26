@@ -60,5 +60,6 @@ jobs:
              cd \"\$release\"
              tar -xf -
              export LABS_ENV_DIR=\$HOME/ovt/env
+             python3 infrastructure/init-env.py
              python3 labs.py config
              python3 labs.py up"
