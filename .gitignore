@@ -1,0 +1,15 @@
+.DS_Store
+.idea/
+.vscode/
+*.log
+__pycache__/
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+secrets/
+.runtime/
+node_modules/
+vendor/
