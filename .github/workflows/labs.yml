@@ -1,4 +1,5 @@
 name: Labs
+
 on:
   push:
     branches: [main]
@@ -7,6 +8,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: labs-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   ci:
@@ -24,30 +29,36 @@ jobs:
 
   deploy:
     needs: ci
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment: production
-    concurrency: ovt-production
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy committed files
+      - name: Configure SSH for arseniy
         env:
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          TARGET: ${{ secrets.DEPLOY_TARGET }}
+          SSH_KEY: ${{ secrets.ARSENIY_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.MALYKHA_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
+          test -n "$SSH_KEY" || { echo "Missing ARSENIY_DEPLOY_KEY"; exit 1; }
+          test -n "$KNOWN_HOSTS" || { echo "Missing MALYKHA_KNOWN_HOSTS"; exit 1; }
           umask 077
           mkdir -p ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          git archive "$GITHUB_SHA" | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$TARGET" "
-            set -eu
-            mkdir -p ~/ovt/releases
-            release=\$(mktemp -d ~/ovt/releases/$GITHUB_SHA.XXXXXX)
-            cd \"\$release\"
-            tar -xf -
-            export LABS_ENV_DIR=\$HOME/ovt/env
-            python3 labs.py config
-            python3 labs.py up
-          "
+      - name: Deploy exact commit
+        run: |
+          set -euo pipefail
+          git archive "$GITHUB_SHA" | ssh \
+            -p 30580 \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            arseniy@a.2na.am \
+            "set -eu
+             mkdir -p ~/ovt/releases
+             release=\$(mktemp -d ~/ovt/releases/$GITHUB_SHA.XXXXXX)
+             cd \"\$release\"
+             tar -xf -
+             export LABS_ENV_DIR=\$HOME/ovt/env
+             python3 labs.py config
+             python3 labs.py up"
