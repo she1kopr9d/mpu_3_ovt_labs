@@ -1,4 +1,7 @@
 function priority(operation) {
+    if (operation === 'u-') {
+        return 3;
+    }
     return operation === '+' || operation === '-' ? 1 : 2;
 }
 
@@ -39,13 +42,28 @@ function tokenize(str) {
 function compile(str) {
     const output = [];
     const stack = [];
-    for (const token of tokenize(str)) {
+    const tokens = tokenize(str);
+    let previousToken = null;
+
+    for (const token of tokens) {
         if (isNumeric(token)) {
             output.push(token);
         } else if (isOperation(token)) {
+            const isUnaryMinus = token === '-' && (
+                previousToken === null ||
+                isOperation(previousToken) ||
+                previousToken === '('
+            );
+
+            if (isUnaryMinus) {
+                stack.push('u-');
+                previousToken = token;
+                continue;
+            }
+
             while (
                 stack.length > 0 &&
-                isOperation(stack.at(-1)) &&
+                (isOperation(stack.at(-1)) || stack.at(-1) === 'u-') &&
                 priority(stack.at(-1)) >= priority(token)
             ) {
                 output.push(stack.pop());
@@ -57,10 +75,17 @@ function compile(str) {
             while (stack.length > 0 && stack[stack.length - 1] !== '(') {
                 output.push(stack.pop());
             }
+            if (stack.length === 0) {
+                throw new Error('Некорректное выражение');
+            }
             stack.pop();
         }
+        previousToken = token;
     }
     while (stack.length > 0) {
+        if (stack.at(-1) === '(') {
+            throw new Error('Некорректное выражение');
+        }
         output.push(stack.pop());
     }
     return output.join(' ');
@@ -72,6 +97,14 @@ function evaluate(str) {
     for (const token of str.trim().split(/\s+/)) {
         if (isNumeric(token)) {
             stack.push(Number(token));
+            continue;
+        }
+
+        if (token === 'u-') {
+            if (stack.length < 1) {
+                throw new Error('Некорректное выражение');
+            }
+            stack.push(-stack.pop());
             continue;
         }
 
@@ -115,12 +148,48 @@ function clickHandler(event) {
     const classes = button.classList;
 
     if (classes.contains('clear')) {
-        screen.textContent = '';
+        screen.textContent = '0';
         return;
     }
 
-    if (classes.contains('digit') || classes.contains('operation') || classes.contains('bracket')) {
-        screen.textContent += button.textContent.trim();
+    if (classes.contains('digit')) {
+        const value = button.textContent.trim();
+        if (screen.textContent === '0' || screen.textContent === 'Ошибка') {
+            screen.textContent = value === '.' ? '0.' : value;
+        } else if (value === '.' && (
+            screen.textContent === '-' ||
+            isOperation(screen.textContent.at(-1))
+        )) {
+            screen.textContent += '0.';
+        } else {
+            screen.textContent += value;
+        }
+        return;
+    }
+
+    if (classes.contains('operation')) {
+        const operation = button.textContent.trim();
+        const expression = screen.textContent;
+
+        if (expression === 'Ошибка') {
+            screen.textContent = operation === '-' ? '-' : `0${operation}`;
+        } else if (expression === '0' && operation === '-') {
+            screen.textContent = '-';
+        } else if (isOperation(expression.at(-1))) {
+            screen.textContent = expression.slice(0, -1) + operation;
+        } else {
+            screen.textContent += operation;
+        }
+        return;
+    }
+
+    if (classes.contains('bracket')) {
+        const bracket = button.textContent.trim();
+        if (bracket === '(' && (screen.textContent === '0' || screen.textContent === 'Ошибка')) {
+            screen.textContent = '(';
+        } else {
+            screen.textContent += bracket;
+        }
         return;
     }
 
